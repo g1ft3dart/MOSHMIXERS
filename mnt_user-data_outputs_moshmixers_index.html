@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MoshMixers | Interactive datamosh toys</title>
+<meta name="description" content="MoshMixers: interactive datamosh toys. Push, melt and tear pixels with your mouse, your voice, or your own photos and videos. Right here on the web.">
+<style>
+:root{color-scheme:dark;--bg:#000;--fg:#e6e6e6;--dim:#8a8a8a;--line:#222;--accent:#9fd6ff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:12px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+header,footer{max-width:1100px;margin:0 auto;padding:22px 16px 6px}
+h1{font-size:16px;letter-spacing:.14em;margin:0;font-weight:700}
+.kick{color:var(--accent);letter-spacing:.2em;margin:0 0 6px}
+.sub{color:var(--dim);margin:6px 0 0;max-width:70ch}
+.how{color:var(--dim);margin:10px 0 0;max-width:110ch}
+.how b{color:var(--fg);font-weight:600}
+main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));gap:14px;max-width:1100px;margin:14px auto;padding:0 16px}
+figure{margin:0;border:1px solid var(--line);background:#050505}
+.frame{position:relative;aspect-ratio:1/1;background:#000}
+iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#000}
+figcaption{display:flex;justify-content:space-between;gap:8px;padding:8px 10px;color:var(--dim);border-top:1px solid var(--line)}
+figcaption b{color:var(--fg);font-weight:600}
+a{color:var(--accent);text-decoration:none}
+a:hover,a:focus-visible{text-decoration:underline}
+footer{color:#5c5c5c;padding-bottom:30px}
+#gate[hidden]{display:none}
+#gate{position:fixed;inset:0;z-index:99;background:#000;display:flex;align-items:center;justify-content:center;padding:20px;font:12px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:#e6e6e6}
+#gate .box{max-width:520px;border:1px solid #ffb000;padding:22px 22px 20px;background:#050505}
+#gate h2{margin:0 0 12px;font-size:14px;letter-spacing:.14em;color:#ffb000}
+#gate p{margin:0 0 10px}
+#gate .dim{color:#8a8a8a}
+#gate button{margin-top:8px;background:#ffb000;color:#000;border:0;padding:10px 14px;font:inherit;font-weight:700;letter-spacing:.08em;cursor:pointer}
+#gate button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+</style>
+</head>
+<body>
+<div id="gate" role="dialog" aria-modal="true" aria-labelledby="gate-t" hidden>
+  <div class="box">
+    <h2 id="gate-t">PHOTOSENSITIVITY WARNING</h2>
+    <p>This work contains flashing lights, rapid color changes and glitch effects that may trigger seizures in people with photosensitive epilepsy.</p>
+    <p>If you or anyone close to you has a history of seizures or epilepsy, consult a doctor before viewing. Stop immediately if you feel dizzy, disoriented or unwell.</p>
+    <p class="dim">Every piece reacts to your input and gets more intense when you click, hold or make noise. Some pieces can use your microphone or camera only if you allow it.</p>
+    <button id="gate-ok" type="button">I UNDERSTAND - ENTER</button>
+  </div>
+</div>
+<script>
+(function(){var g=document.getElementById('gate'),b=document.getElementById('gate-ok'),k='moshmixers_warning_ok';
+var ok=false;try{ok=sessionStorage.getItem(k)==='1'}catch(e){}
+if(ok)return;g.hidden=false;document.documentElement.style.overflow='hidden';b.focus();
+b.addEventListener('click',function(){g.hidden=true;document.documentElement.style.overflow='';try{sessionStorage.setItem(k,'1')}catch(e){}})})();
+</script>
+<header>
+  <p class="kick">INTERACTIVE DATAMOSH TOYS</p>
+  <h1>MOSHMIXERS</h1>
+  <p class="sub">Small machines that break images on purpose. Push, melt and tear pixels with your mouse, your voice, or your own photos and videos. Play them right here on the page, or open one full screen. No download. No installation.</p>
+  <p class="how"><b>Handling:</b> move your cursor over a piece to use it, <b>click and hold</b> to glitch. Keys work on the piece under your cursor: <b>U</b> uploads your own photo or video (or drag a file onto it), <b>C</b> turns on your camera where available, <b>V</b> records a 10-second clip, <b>S</b> saves an image, <b>R</b> resets, <b>Space</b> pauses a video. <b>Full screen:</b> press <b>Esc</b> to come back. Nothing you upload, film or say is sent anywhere.</p>
+</header>
+<main id="grid"></main>
+<footer>MoshMixers is an experiment in interactive datamosh. Photosensitivity warning: contains flashing glitch effects. Some pieces can use your microphone or camera if you allow it. Nothing is recorded or sent.</footer>
+<script>
+// ADD NEW PIECES HERE: drop a new folder (with its own index.html) next to this file and add one line.
+const PIECES=[
+  {n:'01',slug:'fuglitch',name:'FUGLITCH',kind:'square datamosh'},
+  {n:'02',slug:'roar',name:'ROAR',kind:'voice datamosh / talk to it'},
+  {n:'03',slug:'chronoglitch',name:'CHRONOGLITCH',kind:'time trails'},
+  {n:'04',slug:'rothglitch',name:'ROTHGLITCH',kind:'melting color fields'},
+  {n:'05',slug:'vanglitch',name:'VANGLITCH',kind:'painted glitch brush'}
+];
+(function(){
+var grid=document.getElementById('grid'),SRC=window.__SRCDOC||null,vis=new Map();
+function send(f){try{f.contentWindow.postMessage({mm:vis.get(f)===false?'pause':'play'},'*')}catch(e){}}
+var io='IntersectionObserver' in window?new IntersectionObserver(function(es){es.forEach(function(en){vis.set(en.target,en.isIntersecting);send(en.target)})},{rootMargin:'100px'}):null;
+PIECES.forEach(function(p){
+  var fig=document.createElement('figure');
+  fig.innerHTML='<div class="frame"><iframe title="'+p.n+' '+p.name+'" loading="lazy" allow="microphone; camera; autoplay; fullscreen"></iframe></div>'+
+    '<figcaption><span><b>'+p.n+' '+p.name+'</b> / '+p.kind+'</span><a href="'+p.slug+'/index.html">open full screen &#8599;</a></figcaption>';
+  var ifr=fig.querySelector('iframe');
+  if(SRC&&SRC[p.slug])ifr.srcdoc=SRC[p.slug];else ifr.src=p.slug+'/index.html';
+  ifr.addEventListener('load',function(){send(ifr)});
+  grid.appendChild(fig);
+  if(io)io.observe(ifr);
+  // "open full screen" uses real fullscreen on the frame, so Esc returns to this page.
+  // Browsers without element fullscreen (e.g. iPhone) just follow the link.
+  var a=fig.querySelector('figcaption a'),fr=fig.querySelector('.frame');
+  a.addEventListener('click',function(e){
+    if(e.button!==0||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
+    var rq=fr.requestFullscreen||fr.webkitRequestFullscreen;if(!rq)return;
+    e.preventDefault();
+    try{var r=rq.call(fr);if(r&&r.then)r.then(function(){ifr.focus()}).catch(function(){location.href=a.href});else ifr.focus()}
+    catch(err){location.href=a.href}
+  });
+});
+})();
+</script>
+</body>
+</html>
